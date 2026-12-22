@@ -64,3 +64,8 @@ Only needed when the preprocessing changes.
    python preprocessing/final_preprocessing.py
    ```
 3. Commit the two files in `data/` and `preprocessing/preprocessing_log.txt`.
+
+
+# AI Usage
+
+AI was used to generate the files in the repository. It was also used to debug the data setup and clean up the code for that part. TODOs have been generated in each file, they have been coppied from the main TODO markdown file in the respective files.
