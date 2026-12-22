@@ -94,9 +94,9 @@ state = {
 
 ### Phase 1: Foundation (do first, everyone depends on it)
 - [x] Set up the repo folder structure and enable GitHub Pages
-- [ ] `index.html` layout: header, map area, right panel, stats overlay
+- [x] `index.html` layout: header, map area, right panel, stats overlay
 - [x] `state.js` with `setState` + dispatcher
-- [ ] Shared `tooltip.js`
+- [x] Shared `tooltip.js`
 
 **Data setup (one dataset, no server)**
 - [x] `final_preprocessing.py` writes `data/final_dataset.parquet` (instead of `raw/final_dataset.csv`) and `data/traffic_points.parquet`
@@ -107,7 +107,7 @@ state = {
 - [x] Test the SQL queries against the Parquet files (Python DuckDB)
 - [x] Test `data.js` in the browser
 - [x] README: data section (the dataset, its columns, a query example, how to rebuild)
-- [ ] Commit the data files
+- [x] Commit the data files
 
 ### Phase 2: Views (in parallel)
 
