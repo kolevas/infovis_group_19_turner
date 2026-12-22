@@ -1,0 +1,25 @@
+/* TURNER – global styles */
+
+:root {
+  /* Severity colours – use these in every view */
+  --sev-fatal: #b2182b;
+  --sev-serious: #ef8a62;
+  --sev-slight: #fddbc7;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; }
+
+/* TODO: header, layout grid, map area, control panel, stats overlay, tooltip */
+
+#loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 1.2rem;
+  z-index: 1000;
+}
+#loading[hidden] { display: none; }

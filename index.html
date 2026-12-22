@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TURNER – Road Safety Observatory</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="header">
+    <h1>TURNER – Road Safety Observatory</h1>
+    <button id="stats-toggle">Statistics</button>
+  </header>
+
+  <main id="layout">
+    <section id="map-area">
+      <div id="map"></div>
+      <div id="detail-view" hidden></div>
+      <div id="line-chart"></div>
+    </section>
+
+    <aside id="control-panel"></aside>
+  </main>
+
+  <div id="stats-overlay" hidden>
+    <div id="stats-grid">
+      <div class="stats-cell" id="chart-severity-by-user"></div>
+      <div class="stats-cell" id="chart-weather"></div>
+      <div class="stats-cell" id="chart-hour-day"></div>
+      <div class="stats-cell" id="chart-traffic-scatter"></div>
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <div id="loading">Loading data…</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/supercluster@8.0.1/dist/supercluster.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

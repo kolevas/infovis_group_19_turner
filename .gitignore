@@ -1,0 +1,15 @@
+# Raw DfT downloads and the intermediate dataset (too large for GitHub, see README)
+raw/
+final_dataset.csv
+dft-road-casualty-statistics-*.csv
+dft_traffic_counts_aadf.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

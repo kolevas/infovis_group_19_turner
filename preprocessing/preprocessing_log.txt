@@ -1,0 +1,54 @@
+RAW 2019-2024: 621,011 collisions, 1,137,073 vehicles, 793,680 casualties
+collisions per year: collision_year; 2019    117536; 2020     91199; 2021    101087; 2022    106004; 2023    104258; 2024    100927
+duplicate casualty records: 0
+collisions whose number_of_casualties differs from the casualty table: 0
+collisions whose number_of_vehicles differs from the vehicle table: 0
+vehicle codes not covered by the grouping: none
+junction_control -1 -> 0 'Not at junction' where junction_detail is 0: 257,845 records
+unknown -> empty: collision.road_type codes [9]: 15,256 records
+unknown -> empty: collision.speed_limit codes [99]: 0 records
+unknown -> empty: collision.junction_detail codes [99]: 2 records
+unknown -> empty: collision.weather_conditions codes [9]: 18,040 records
+unknown -> empty: collision.road_surface_conditions codes [9]: 7,276 records
+unknown -> empty: collision.urban_or_rural_area codes [3]: 88 records
+unknown -> empty: collision.junction_control codes [9]: 12,230 records
+unknown -> empty: collision.pedestrian_crossing codes [99]: 16,717 records
+unknown -> empty: collision.special_conditions_at_site codes [9]: 13,363 records
+unknown -> empty: collision.carriageway_hazards codes [99]: 10,337 records
+unknown -> empty: vehicle.vehicle_type codes [99]: 382 records
+unknown -> empty: vehicle.vehicle_manoeuvre codes [99]: 87,134 records
+unknown -> empty: vehicle.sex_of_driver codes [3]: 137,048 records
+unknown -> empty: casualty.sex_of_casualty codes [9]: 91 records
+unknown -> empty: casualty.casualty_type codes [99]: 22 records
+motor-vehicle drivers recorded under 10 years old, kept as recorded: 9 (ages [5, 5, 5, 5, 6, 8, 9, 9, 9])
+vehicle age range kept as recorded: 0 to 123 years
+casualty age range kept as recorded: 0 to 102 years
+collisions matched to an area traffic profile: 100.0%
+  by year: collision_year; 2019    100.0; 2020    100.0; 2021    100.0; 2022    100.0; 2023    100.0; 2024    100.0
+MERGED: 793,680 casualty rows
+rows removed, location missing: 115
+rows removed, date and time missing: 0
+rows removed, casualty severity missing: 0
+rows removed, vehicle record missing: 443
+rows removed, coordinates outside Great Britain: 0
+FINAL: 793,122 rows, 39 columns
+casualties per year: year; 2019    153033; 2020    115567; 2021    128172; 2022    135350; 2023    132836; 2024    128164
+rows with at least one empty value: 64.6%
+
+MISSING VALUES IN THE FINAL DATASET (%):
+road_number                   38.1
+age_of_vehicle                24.1
+special_conditions_at_site    12.3
+trunk_road_flag                7.7
+manoeuvre_group                7.5
+age_band_of_driver             5.1
+pedestrian_crossing            3.1
+weather_conditions             2.5
+junction_detail                2.3
+carriageway_hazards            2.2
+road_type                      2.1
+junction_control               2.1
+second_road_class              2.0
+road_surface_conditions        1.5
+sex_of_casualty                0.8
+TRAFFIC POINTS: 144,407 rows (2019-2024)
