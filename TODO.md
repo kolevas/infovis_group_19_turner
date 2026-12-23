@@ -129,7 +129,7 @@ state = {
 - [ ] Test the link in both directions
 
 **Person C – Heatmap + scatterplot**
-- [ ] Hour × day-of-week heatmap + colour legend + tooltip
+- [x] Hour × day-of-week heatmap + colour legend + tooltip
 - [ ] Scatterplot of traffic vs collisions per LA + axis labels + tooltip
 - [ ] Both update with the filters
 
