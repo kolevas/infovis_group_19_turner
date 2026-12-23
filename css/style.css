@@ -23,3 +23,27 @@ body { margin: 0; font-family: system-ui, sans-serif; }
   z-index: 1000;
 }
 #loading[hidden] { display: none; }
+
+/* No ticks on the heatmap */
+
+#chart-hour-day .tick line {
+    display: none;
+}
+
+#chart-hour-day .domain {
+    display: none;
+}
+
+#chart-hour-day .tick text {
+    fill: #666;
+}
+
+/* tmp font */
+/* -- adrián: just a font suggestion */
+body, button, select, input {
+    font-family: "Latin Modern Sans", sans-serif;
+}
+
+svg text {
+    font-family: "Latin Modern Sans", sans-serif;
+}
