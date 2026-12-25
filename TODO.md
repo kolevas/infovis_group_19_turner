@@ -136,7 +136,7 @@ state = {
 **Person D – Filters + bar charts + stats shell**
 - [ ] Filter panel (region, severity, vehicle type, weather) → `setState`
 - [ ] "Reset all filters" button
-- [ ] Stats overlay: open/close, grid, expand on click, "Back to map"
+- [x] Stats overlay: open/close, grid, expand on click, "Back to map"
 - [ ] Stacked bar of severity by road user type + legend + tooltip
 - [ ] Bar chart of weather × severity + tooltip
 

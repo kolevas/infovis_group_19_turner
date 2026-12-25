@@ -47,3 +47,46 @@ body, button, select, input {
 svg text {
     font-family: "Latin Modern Sans", sans-serif;
 }
+
+/* Statistics overlay */
+
+#stats-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  overflow: auto;
+  padding: 1rem 1.5rem;
+  background: #fff;
+}
+#stats-overlay[hidden] { display: none; }
+
+#stats-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+#stats-header .hint { color: #666; font-size: 0.9rem; }
+
+#stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.stats-cell {
+  min-height: 250px;
+  padding: 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  cursor: zoom-in;
+}
+.stats-cell:empty::after { content: "Chart not implemented yet"; color: #999; }
+
+/* one chart enlarged: hide the others */
+#stats-grid.has-expanded .stats-cell { display: none; }
+#stats-grid.has-expanded .stats-cell.expanded {
+  display: block;
+  grid-column: 1 / -1;
+  cursor: zoom-out;
+}
