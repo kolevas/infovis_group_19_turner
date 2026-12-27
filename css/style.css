@@ -40,12 +40,26 @@ body { margin: 0; font-family: system-ui, sans-serif; }
 
 /* tmp font */
 /* -- adrián: just a font suggestion */
+@font-face {
+    font-family: "Latin Modern Sans";
+    src: url("../misc/fonts/lmsans10-regular.woff") format("woff");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Latin Modern Sans";
+    src: url("../misc/fonts/lmsans10-bold.woff") format("woff");
+    font-weight: 700;
+    font-display: swap;
+}
+
 body, button, select, input {
-    font-family: "Latin Modern Sans", sans-serif;
+    font-family: "Latin Modern Sans", system-ui, sans-serif;
 }
 
 svg text {
-    font-family: "Latin Modern Sans", sans-serif;
+    font-family: "Latin Modern Sans", system-ui, sans-serif;
 }
 
 /* Statistics overlay */
