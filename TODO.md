@@ -132,13 +132,14 @@ state = {
 - [x] Hour × day-of-week heatmap + colour legend + tooltip
 - [ ] Scatterplot of traffic vs collisions per LA + axis labels + tooltip
 - [ ] Both update with the filters
+- [ ] Link the 4 stats charts to each other: clicking a bar (road user / weather), a heatmap cell or a scatter dot filters the other charts, so the user can explore how they relate instead of comparing 4 separate summaries in their head
 
 **Person D – Filters + bar charts + stats shell**
 - [ ] Filter panel (region, severity, vehicle type, weather) → `setState`
 - [ ] "Reset all filters" button
 - [x] Stats overlay: open/close, grid, expand on click, "Back to map"
-- [ ] Stacked bar of severity by road user type + legend + tooltip
-- [ ] Bar chart of weather × severity + tooltip
+- [x] Stacked bar of severity by road user type + legend + tooltip
+- [x] Bar chart of weather × severity + tooltip
 
 ### Phase 3: Integration and polish
 - [ ] Check performance with all ~620K points; if slow, default to fewer years or serious + fatal only

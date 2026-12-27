@@ -7,100 +7,128 @@
   --sev-slight: #fddbc7;
 }
 
+/* tmp font -- adrián: just a font suggestion */
+@font-face {
+  font-family: "Latin Modern Sans";
+  src: url("../misc/fonts/lmsans10-regular.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Latin Modern Sans";
+  src: url("../misc/fonts/lmsans10-bold.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, sans-serif; }
+body { margin: 0; }
+/* svg text too: d3 axes set their own font-family */
+body, button, select, input, svg text { font-family: "Latin Modern Sans", system-ui, sans-serif; }
+/* elements with display: flex would otherwise ignore the hidden attribute */
+[hidden] { display: none !important; }
 
 /* TODO: header, layout grid, map area, control panel, stats overlay, tooltip */
 
 #loading {
   position: fixed;
   inset: 0;
+  z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
   background: rgba(255, 255, 255, 0.9);
   font-size: 1.2rem;
-  z-index: 1000;
-}
-#loading[hidden] { display: none; }
-
-/* No ticks on the heatmap */
-
-#chart-hour-day .tick line {
-    display: none;
 }
 
-#chart-hour-day .domain {
-    display: none;
+/* Shared tooltip */
+.tooltip {
+  position: fixed;
+  z-index: 2000;
+  pointer-events: none;
+  max-width: 280px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  font-size: 0.85rem;
+  line-height: 1.35;
 }
 
-#chart-hour-day .tick text {
-    fill: #666;
-}
-
-/* tmp font */
-/* -- adrián: just a font suggestion */
-@font-face {
-    font-family: "Latin Modern Sans";
-    src: url("../misc/fonts/lmsans10-regular.woff") format("woff");
-    font-weight: 400;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Latin Modern Sans";
-    src: url("../misc/fonts/lmsans10-bold.woff") format("woff");
-    font-weight: 700;
-    font-display: swap;
-}
-
-body, button, select, input {
-    font-family: "Latin Modern Sans", system-ui, sans-serif;
-}
-
-svg text {
-    font-family: "Latin Modern Sans", system-ui, sans-serif;
-}
-
-/* Statistics overlay */
-
+/* Statistics overlay: exactly one screen tall, the four charts shrink to fit (no scrolling) */
 #stats-overlay {
   position: fixed;
   inset: 0;
   z-index: 500;
-  overflow: auto;
-  padding: 1rem 1.5rem;
-  background: #fff;
-}
-#stats-overlay[hidden] { display: none; }
-
-#stats-header {
   display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  flex-direction: column;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  overflow: hidden;
 }
+#stats-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem; }
 #stats-header .hint { color: #666; font-size: 0.9rem; }
 
+/* 2 x 2 grid that takes all the height left under the header */
 #stats-grid {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
 }
 
+/* each cell: titles and controls on top, the chart (svg) gets the rest of the cell */
 .stats-cell {
-  min-height: 250px;
-  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0.6rem 0.75rem;
   border: 1px solid #ddd;
   border-radius: 6px;
   cursor: zoom-in;
 }
+.stats-cell > * { flex: none; }
+.stats-cell > svg { flex: 1 1 0; min-height: 0; width: 100%; }
 .stats-cell:empty::after { content: "Chart not implemented yet"; color: #999; }
 
-/* one chart enlarged: hide the others */
-#stats-grid.has-expanded .stats-cell { display: none; }
-#stats-grid.has-expanded .stats-cell.expanded {
-  display: block;
-  grid-column: 1 / -1;
-  cursor: zoom-out;
+/* one chart enlarged: it takes the whole grid, the others are hidden */
+#stats-grid.has-expanded .stats-cell:not(.expanded) { display: none; }
+.stats-cell.expanded { grid-area: 1 / 1 / -1 / -1; cursor: zoom-out; }
+
+/* chart titles, legends (used by the stacked bar charts) */
+.stats-cell h3 { margin: 0 0 0.2rem; }
+.chart-subtitle { margin: 0 0 0.3rem; color: #666; font-size: 0.85rem; }
+.chart-empty { color: #999; }
+.chart-legend { display: flex; gap: 1rem; margin-bottom: 0.25rem; font-size: 0.85rem; }
+.chart-legend > span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.swatch { width: 12px; height: 12px; border: 1px solid #bbb; border-radius: 2px; }
+
+/* heatmap: no ticks or axis lines */
+#chart-hour-day .tick line, #chart-hour-day .domain { display: none; }
+#chart-hour-day .tick text { fill: #666; }
+
+/* explanations inside a chart (<details>): scroll if the text is taller than the space left,
+   and fade/slide in when opened */
+.stats-cell details[open] > :not(summary) {
+  max-height: 35vh;
+  overflow-y: auto;
+  animation: details-in 250ms ease-out;
+}
+@keyframes details-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+/* Animation when a chart is enlarged / shrunk (statsView.js uses document.startViewTransition).
+   Each cell gets its own name, so the browser morphs it from its old to its new place and size. */
+#chart-severity-by-user { view-transition-name: chart-severity-by-user; }
+#chart-weather { view-transition-name: chart-weather; }
+#chart-hour-day { view-transition-name: chart-hour-day; }
+#chart-traffic-scatter { view-transition-name: chart-traffic-scatter; }
+::view-transition-group(*) { animation-duration: 350ms; animation-timing-function: ease-in-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stats-cell details[open] > :not(summary) { animation: none; }
 }

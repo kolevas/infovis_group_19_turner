@@ -12,12 +12,21 @@ export function initTooltip() {
   el = d3.select("#tooltip");
 }
 
+const OFFSET = 12; // px between cursor and tooltip
+
 export function showTooltip(event, html) {
-  // TODO: set the HTML content, remove the hidden attribute
-  // TODO: position it a few px right/below the cursor (event.clientX / event.clientY, position: fixed)
-  // TODO: if it would leave the window on the right or bottom, show it on the other side of the cursor
+  el.html(html).attr("hidden", null);
+  const node = el.node();
+  const { width, height } = node.getBoundingClientRect();
+  // flip to the other side of the cursor if it would leave the window
+  let left = event.clientX + OFFSET;
+  let top = event.clientY + OFFSET;
+  if (left + width > window.innerWidth) left = event.clientX - OFFSET - width;
+  if (top + height > window.innerHeight) top = event.clientY - OFFSET - height;
+  node.style.left = `${Math.max(0, left)}px`;
+  node.style.top = `${Math.max(0, top)}px`;
 }
 
 export function hideTooltip() {
-  // TODO: hide it again (hidden attribute)
+  el.attr("hidden", "");
 }

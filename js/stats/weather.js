@@ -1,15 +1,25 @@
-// Bar chart: collisions by weather and severity (Person D, task D3).
+// Bar chart: collisions by weather and severity
 // Called by statsView.js with the chart's container element and the current state.
 import { query, whereClause } from "../data.js";
-import { showTooltip, hideTooltip } from "../tooltip.js";
+import { drawStackedBars } from "./stackedBars.js";
+
+// not real weather types: always shown at the bottom
+const LAST = ["Other", "Unknown"];
 
 export async function draw(container, state) {
   const rows = await query(`
-    SELECT weather_conditions, collision_severity, COUNT(*) AS n
+    SELECT COALESCE(weather_conditions, 'Unknown') AS category, collision_severity AS severity, COUNT(*) AS n
     FROM collisions ${whereClause(state)}
-    GROUP BY weather_conditions, collision_severity`);
-  // TODO: one bar group (or stacked bar) per weather condition, coloured by severity (--sev-* variables)
-  // TODO: fine weather is most collisions: consider showing % per weather type, or a log scale
-  // TODO: order the weather types sensibly (e.g. by count), empty value = "unknown"
-  // TODO: axis labels, legend, title; tooltip: weather, severity, count
+    GROUP BY category, severity`);
+
+  drawStackedBars(container, {
+    title: "Collision severity by weather",
+    // fine weather has ~80% of all collisions, so the small weather types are thin bars: point to the % view
+    subtitle: "Many collisions happen in fine weather. Pick 'Share of collisions (%)' to compare how severe they are. Hover a bar for details.",
+    rows,
+    unit: "collisions",
+    valueLabel: "Number of collisions",
+    // most collisions on top, "Other" and "Unknown" last
+    order: (a, b) => LAST.includes(a.category) - LAST.includes(b.category) || b.total - a.total,
+  });
 }
