@@ -1,5 +1,5 @@
 // Statistics overlay with the four charts
-// Elements: <button id="stats-toggle">, <div id="stats-overlay" hidden> with one .stats-cell per chart.
+// Elements: <button id="stats-toggle"> (header; reads "Back to map" while open), <div id="stats-overlay" hidden> with one .stats-cell per chart.
 //
 // Reads/writes: state.statsOpen. Charts are only drawn while the overlay is open,
 // and redrawn when the filters or the selected year change.
@@ -23,7 +23,6 @@ export function initStatsView() {
   const close = () => setState({ statsOpen: false });
 
   document.getElementById("stats-toggle").addEventListener("click", () => setState({ statsOpen: !state.statsOpen }));
-  document.getElementById("stats-close").addEventListener("click", close);
   document.addEventListener("keydown", (e) => e.key === "Escape" && state.statsOpen && close());
 
   // enlarge one chart (null = back to the grid). Charts going back to the small cell
@@ -34,6 +33,7 @@ export function initStatsView() {
       if (c !== cell) c.querySelectorAll("details[open]").forEach((d) => (d.open = false));
     }
     grid.classList.toggle("has-expanded", cell !== null);
+    if ((cell?.id ?? null) !== state.expandedChart) setState({ expandedChart: cell?.id ?? null }); // sidePanel closes the filters
   }
 
   // same, animated with the View Transitions API (styled in style.css); browsers without it,
@@ -59,14 +59,28 @@ export function initStatsView() {
   subscribe("statsView", (s, changes) => {
     if ("statsOpen" in changes) {
       overlay.hidden = !s.statsOpen;
+      // the header button opens the statistics and, while they are open, is the way back to the map
+      const toggle = document.getElementById("stats-toggle");
+      toggle.setAttribute("aria-pressed", s.statsOpen);
+      toggle.textContent = s.statsOpen ? "← Back to map" : "Statistics";
       if (!s.statsOpen) expand(null); // closing resets to the grid (no animation, it is hidden anyway)
     }
-    if (s.statsOpen && ("statsOpen" in changes || "filters" in changes || "selectedYear" in changes)) drawAll();
+    if (!s.statsOpen) return;
+    if ("statsOpen" in changes) drawAll();
+    // filters: wait until the user stops clicking (several checkboxes in a row = one redraw)
+    else if ("filters" in changes || "selectedYear" in changes) drawSoon();
   });
+}
+
+let timer;
+function drawSoon() {
+  clearTimeout(timer);
+  timer = setTimeout(drawAll, 150);
 }
 
 // each chart draws on its own, so one broken chart does not stop the others
 function drawAll() {
+  clearTimeout(timer);
   for (const [id, chart] of Object.entries(CHARTS)) {
     chart.draw(document.getElementById(id), state).catch((err) => console.error(`${id} failed:`, err));
   }

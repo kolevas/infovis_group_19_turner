@@ -2,6 +2,7 @@
 import { initData } from "./data.js";
 import { initTooltip } from "./tooltip.js";
 import { initFilters } from "./filters.js";
+import { initSidePanel } from "./sidePanel.js";
 import { initMap } from "./map/map.js";
 import { initLineChart } from "./lineChart.js";
 import { initStatsView } from "./stats/statsView.js";
@@ -18,6 +19,7 @@ async function main() {
 
   // views get their data with query(sql) from data.js
   initTooltip();
+  initSidePanel();
   initFilters();
   initMap();
   initLineChart();

@@ -1,13 +1,15 @@
 // Shared state + event dispatcher. Views never call each other directly:
 // they call setState() and redraw when "change" fires.
+import { emptyFilters } from "./filterConfig.js";
 
 export const state = {
-  filters: { regions: [], severity: [], vehicleGroups: [], weather: [] },
+  filters: emptyFilters(),   // one entry per filter in filterConfig.js, set by the filter panel
   selectedYear: null,        // set by the line chart
   mapBounds: null,           // set by map zoom/pan
   selectedCollision: null,   // set by clicking a point
   mode: "collisions",        // or "traffic"
   statsOpen: false,
+  expandedChart: null,       // id of the enlarged statistics chart (null = grid), set by statsView
 };
 
 const dispatcher = d3.dispatch("change");

@@ -6,35 +6,48 @@
   <title>TURNER – Road Safety Observatory</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:,">
 </head>
 <body>
   <header id="header">
-    <h1>TURNER – Road Safety Observatory</h1>
-    <button id="stats-toggle">Statistics</button>
+    <button id="stats-toggle" aria-pressed="false">Statistics</button>
+    <h1><b>TURNER</b> – Road Safety Observatory</h1>
   </header>
 
   <main id="layout">
     <section id="map-area">
       <div id="map"></div>
       <div id="detail-view" hidden></div>
-      <div id="line-chart"></div>
     </section>
 
-    <aside id="control-panel"></aside>
-  </main>
+    <!-- Statistics overlay: covers the map area; the side panel stays on top of it -->
+    <div id="stats-overlay" hidden>
+      <div id="stats-header">
+        <span class="hint">Click a chart to enlarge it, click again to go back to all charts.</span>
+        <span id="stats-filter-summary"></span>
+      </div>
+      <div id="stats-grid">
+        <div class="stats-cell" id="chart-severity-by-user"></div>
+        <div class="stats-cell" id="chart-weather"></div>
+        <div class="stats-cell" id="chart-hour-day"></div>
+        <div class="stats-cell" id="chart-traffic-scatter"></div>
+      </div>
+    </div>
 
-  <div id="stats-overlay" hidden>
-    <div id="stats-header">
-      <button id="stats-close">← Back to map</button>
-      <span class="hint">Click a chart to enlarge it, click again to go back to all charts.</span>
-    </div>
-    <div id="stats-grid">
-      <div class="stats-cell" id="chart-severity-by-user"></div>
-      <div class="stats-cell" id="chart-weather"></div>
-      <div class="stats-cell" id="chart-hour-day"></div>
-      <div class="stats-cell" id="chart-traffic-scatter"></div>
-    </div>
-  </div>
+    <!-- Right column: filters on top, line chart at the bottom (same width).
+         Map view: docked, width can be dragged. Statistics view: a drawer that opens over the charts. -->
+    <aside id="side-panel">
+      <div id="panel-resizer" title="Drag to resize"></div>
+      <button id="panel-tab" aria-controls="side-panel">
+        <span class="panel-tab-label">Filters</span>
+        <span class="badge"></span>
+      </button>
+      <div id="panel-body">
+        <div id="control-panel"></div>
+        <div id="line-chart"></div>
+      </div>
+    </aside>
+  </main>
 
   <div id="tooltip" class="tooltip" hidden></div>
   <div id="loading">Loading data…</div>

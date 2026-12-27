@@ -9,6 +9,7 @@
 //   const rows = await query(`SELECT year, COUNT(*) AS n FROM collisions ${whereClause(state)} GROUP BY year`);
 
 import * as duckdb from "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0/+esm";
+import { FILTERS, isActive, ROAD_USER_SQL } from "./filterConfig.js";
 
 const FILES = {
   casualties: new URL("../data/final_dataset.parquet", import.meta.url),
@@ -33,6 +34,8 @@ const COLLISIONS_SQL = `
     ANY_VALUE(road_surface_conditions) AS road_surface_conditions,
     ANY_VALUE(speed_limit) AS speed_limit,
     ANY_VALUE(urban_or_rural_area) AS urban_or_rural_area,
+    ANY_VALUE(road_type) AS road_type,
+    ANY_VALUE(special_conditions_at_site) AS special_conditions_at_site,
     LIST(DISTINCT vehicle_group) FILTER (WHERE vehicle_group IS NOT NULL) AS vehicle_groups,
     COUNT(*) AS casualty_count
   FROM casualties
@@ -60,6 +63,9 @@ export async function initData() {
     await conn.query(`CREATE TABLE ${table} AS SELECT * FROM read_parquet('${name}')`);
     await db.dropFile(name);
   }
+  // road user = casualty type grouped into 7 classes (see filterConfig.js)
+  await conn.query(`ALTER TABLE casualties ADD COLUMN road_user VARCHAR`);
+  await conn.query(`UPDATE casualties SET road_user = ${ROAD_USER_SQL}`);
   await conn.query(COLLISIONS_SQL);
 }
 
@@ -77,23 +83,36 @@ export async function query(sql) {
   });
 }
 
-// SQL WHERE clause for the collisions table, built from the shared state.
-// Options: year (default true) adds state.selectedYear; bounds (default false) adds state.mapBounds,
-// which is { south, west, north, east }.
-// For casualty-level queries use: WHERE collision_index IN (SELECT collision_index FROM collisions ${whereClause(state)})
-export function whereClause(state, { year = true, bounds = false } = {}) {
-  const { regions, severity, vehicleGroups, weather } = state.filters;
-  const conditions = [];
-  if (regions.length) conditions.push(`la_region IN (${list(regions)})`);
-  if (severity.length) conditions.push(`collision_severity IN (${list(severity)})`);
-  if (weather.length) conditions.push(`weather_conditions IN (${list(weather)})`);
-  if (vehicleGroups.length) conditions.push(`list_has_any(vehicle_groups, [${list(vehicleGroups)}])`);
+
+export function whereClause(state, { table = "collisions", year = true, bounds = false } = {}) {
+  const collisionLevel = [];
+  const casualtyLevel = [];
+  for (const f of FILTERS) {
+    const value = state.filters[f.key];
+    if (!isActive(f, value)) continue;
+    const condition = f.kind === "range" ? rangeSql(f, value) : `${f.column} IN (${list(value)})`;
+    (f.level === "casualty" ? casualtyLevel : collisionLevel).push(condition);
+  }
+
+  const conditions = [...collisionLevel];
+  if (casualtyLevel.length) {
+    if (table === "casualties") conditions.push(...casualtyLevel);
+    else conditions.push(`collision_index IN (SELECT collision_index FROM casualties WHERE ${casualtyLevel.join(" AND ")})`);
+  }
   if (year && state.selectedYear != null) conditions.push(`year = ${Number(state.selectedYear)}`);
   if (bounds && state.mapBounds) {
     const b = state.mapBounds;
     conditions.push(`latitude BETWEEN ${+b.south} AND ${+b.north} AND longitude BETWEEN ${+b.west} AND ${+b.east}`);
   }
   return conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+}
+
+// [min, max], either end may be null; with wrap, min > max goes round (hours 22 to 5 = 22..23 or 0..5)
+function rangeSql({ column, wrap }, [min, max]) {
+  if (min == null) return `${column} <= ${Number(max)}`;
+  if (max == null) return `${column} >= ${Number(min)}`;
+  if (wrap && min > max) return `(${column} >= ${Number(min)} OR ${column} <= ${Number(max)})`;
+  return `${column} BETWEEN ${Number(min)} AND ${Number(max)}`;
 }
 
 // One collision and its casualties, for the pop-up and the detail view.

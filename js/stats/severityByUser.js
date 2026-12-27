@@ -3,24 +3,13 @@
 import { query, whereClause } from "../data.js";
 import { drawStackedBars } from "./stackedBars.js";
 
-// The data has 22 casualty types; grouped into 7 road users so the chart stays readable.
-const ROAD_USER_SQL = `
-  CASE
-    WHEN casualty_type = 'Pedestrian' THEN 'Pedestrian'
-    WHEN casualty_type = 'Cyclist' THEN 'Cyclist'
-    WHEN casualty_type LIKE 'Motorcycle%' OR casualty_type LIKE 'Electric motorcycle%' THEN 'Motorcyclist'
-    WHEN casualty_type IN ('Car occupant', 'Taxi/Private hire car occupant') THEN 'Car / taxi occupant'
-    WHEN casualty_type LIKE 'Van%' OR casualty_type LIKE 'Goods vehicle%' THEN 'Van / goods vehicle occupant'
-    WHEN casualty_type LIKE 'Bus%' OR casualty_type LIKE 'Minibus%' THEN 'Bus / minibus occupant'
-    ELSE 'Other (e-scooter, horse, …)'
-  END`;
-
 export async function draw(container, state) {
-  // casualty level, so the collision filters go through the collisions table
+  // casualty level: every filter applies to each casualty, so e.g. "Road user: Cyclist" or
+  // "Vehicle type: Car" count only those casualties, not everyone in the same collision.
+  // road_user = the 22 casualty types grouped into 7 (filterConfig.js ROAD_USER_SQL)
   const rows = await query(`
-    SELECT ${ROAD_USER_SQL} AS category, casualty_severity AS severity, COUNT(*) AS n
-    FROM casualties
-    WHERE collision_index IN (SELECT collision_index FROM collisions ${whereClause(state)})
+    SELECT road_user AS category, casualty_severity AS severity, COUNT(*) AS n
+    FROM casualties ${whereClause(state, { table: "casualties" })}
     GROUP BY category, severity`);
 
   drawStackedBars(container, {

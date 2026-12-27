@@ -5,6 +5,13 @@
   --sev-fatal: #b2182b;
   --sev-serious: #ef8a62;
   --sev-slight: #fddbc7;
+
+  --accent: #c0392b;       /* buttons and selected things (the red of the sketches) */
+  --accent-soft: #fdf0ee;
+  --line: #dcdcdc;         /* borders */
+  --muted: #666;           /* secondary text */
+  --hover: #f2f2f2;
+  --panel-bg: #fafafa;
 }
 
 /* tmp font -- adrián: just a font suggestion */
@@ -21,114 +28,285 @@
   font-display: swap;
 }
 
+/* ---------- Base ---------- */
 * { box-sizing: border-box; }
-body { margin: 0; }
+/* the page is exactly one screen: header on top, map / statistics + side panel below */
+html, body { height: 100%; }
+body { margin: 0; display: flex; flex-direction: column; overflow: hidden; color: #222; }
 /* svg text too: d3 axes set their own font-family */
 body, button, select, input, svg text { font-family: "Latin Modern Sans", system-ui, sans-serif; }
+button { cursor: pointer; }
 /* elements with display: flex would otherwise ignore the hidden attribute */
 [hidden] { display: none !important; }
 
-/* TODO: header, layout grid, map area, control panel, stats overlay, tooltip */
+/* placeholders for views that are not built yet */
+#map:empty::after, #line-chart:empty::after, .stats-cell:empty::after {
+  display: flex; height: 100%; align-items: center; justify-content: center;
+  padding: 1rem; color: #999; font-size: 0.9rem; text-align: center;
+}
+#map:empty::after { content: "Map not implemented yet"; }
+#line-chart:empty::after { content: "Line chart (collisions per year) not implemented yet"; }
+.stats-cell:empty::after { content: "Chart not implemented yet"; }
 
-#loading {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
+/* small red counter (active filters); hidden while empty */
+.badge {
+  min-width: 1.25rem; padding: 0 0.35rem;
+  border-radius: 999px; background: var(--accent); color: #fff;
+  font-size: 0.75rem; font-weight: 700; text-align: center;
+}
+.badge:empty { display: none; }
+
+/* ---------- Header ---------- */
+#header {
+  display: flex; align-items: center;
+  padding: 0.5rem 1rem;
+  background: #efefef; border-bottom: 1px solid var(--line);
+}
+#header h1 { margin: 0 0 0 auto; font-size: 1.3rem; font-weight: 400; }
+#stats-toggle {
+  padding: 0.4rem 1.4rem;
+  border: 1.5px solid var(--accent); border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 0.95rem; font-weight: 700;
+}
+#stats-toggle:hover { background: #fbd5d1; }
+#stats-toggle[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+/* ---------- Layout: map area | side panel ---------- */
+#layout {
+  --panel-width: 340px;    /* changed by dragging the panel edge (sidePanel.js) */
+  --tab-width: 2.4rem;     /* width of the collapsed panel */
+  flex: 1; min-height: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.9);
-  font-size: 1.2rem;
+  position: relative;
+  overflow: clip;          /* nothing inside may scroll the page itself (header must stay visible) */
+}
+#map-area { flex: 1; min-width: 0; position: relative; }
+#map { position: absolute; inset: 0; background: #e8ecef; }
+
+/* ---------- Side panel: filters on top, line chart at the bottom ---------- */
+#side-panel {
+  flex: none;
+  width: var(--panel-width);
+  position: relative;
+  z-index: 600;            /* above the statistics overlay */
+  display: flex;
+  background: var(--panel-bg);
+  border-left: 1px solid var(--line);
+  transition: width 200ms, box-shadow 200ms;
+}
+#side-panel.resizing { transition: none; user-select: none; }
+#panel-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#control-panel { flex: 1; min-height: 0; overflow-y: auto; padding: 0 0.9rem 1rem; font-size: 0.9rem; }
+#line-chart { flex: none; height: 210px; border-top: 1px solid var(--line); background: #fff; }
+
+/* drag handle on the left edge (turns red on hover) */
+#panel-resizer {
+  position: absolute; top: 0; bottom: 0; left: -3px; z-index: 2;
+  width: 5px;
+  cursor: col-resize; touch-action: none;
+  transition: background 150ms;
+}
+#panel-resizer:hover, .resizing #panel-resizer { background: var(--accent); }
+
+/* collapsed: only a vertical "Filters" tab with the number of active filters */
+#side-panel.collapsed { width: var(--tab-width); }
+#side-panel.collapsed #panel-body, #side-panel.collapsed #panel-resizer, #side-panel:not(.collapsed) #panel-tab { display: none; }
+#panel-tab {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  padding: 0.8rem 0;
+  border: 0; background: none; color: #333;
+}
+#panel-tab:hover { background: var(--hover); }
+#panel-tab::before { content: "‹"; font-size: 1.3rem; line-height: 1; }
+.panel-tab-label { writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: 0.05em; }
+
+/* statistics view: the panel floats over the charts as a drawer, the line chart (map-linked) is hidden */
+.stats-open #side-panel { position: absolute; top: 0; right: 0; bottom: 0; }
+.stats-open #side-panel:not(.collapsed) { box-shadow: -6px 0 18px rgba(0, 0, 0, 0.18); }
+.stats-open #line-chart, .stats-open #panel-resizer { display: none; }
+
+/* ---------- Filter panel contents (filters.js) ---------- */
+.filter-head {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; gap: 0.5rem;
+  margin: 0 -0.9rem; padding: 0.7rem 0.9rem 0.5rem;
+  background: var(--panel-bg);
+}
+.filter-head h2 { margin: 0 auto 0 0; font-size: 1.15rem; }
+.link-button { padding: 0; border: 0; background: none; color: var(--accent); font-size: 0.85rem; }
+.link-button:hover { text-decoration: underline; }
+.icon-button {
+  width: 1.8rem; height: 1.8rem;
+  border: 1px solid var(--line); border-radius: 4px; background: #fff;
+  font-size: 1.2rem; line-height: 1;
 }
 
-/* Shared tooltip */
-.tooltip {
-  position: fixed;
-  z-index: 2000;
-  pointer-events: none;
-  max-width: 280px;
-  padding: 6px 8px;
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-  font-size: 0.85rem;
-  line-height: 1.35;
+/* one block per thing: year, each group */
+.active-chips, .filter-year, .filter-group { border-bottom: 1px solid var(--line); }
+.active-chips, .selected-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.active-chips { padding-bottom: 0.6rem; }
+.active-chips:empty::after { content: "No filters: showing all collisions 2019–2024."; color: var(--muted); font-size: 0.78rem; }
+.selected-chips:not(:empty) { margin-top: 0.35rem; }
+.filter-year { padding: 0.7rem 0; }
+.filter { padding: 0 0 0.8rem 1rem; }
+.filter-label {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 0.3rem; font-weight: 700; font-size: 0.85rem;
 }
+.filter-label .clear { font-weight: 400; }
+.filter:not(.active) .clear { visibility: hidden; }
+.filter-note { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.78rem; }
 
-/* Statistics overlay: exactly one screen tall, the four charts shrink to fit (no scrolling) */
+/* removable chips (active filters, chosen local authorities) */
+.chip {
+  display: inline-flex; align-items: center; gap: 0.2rem; max-width: 100%;
+  padding: 0.1rem 0.15rem 0.1rem 0.5rem;
+  border: 1px solid #e3b5b0; border-radius: 999px; background: var(--accent-soft);
+  font-size: 0.8rem;
+  animation: fade-in 150ms ease-out;
+}
+.chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip button {
+  flex: none; width: 1.2rem; height: 1.2rem; padding: 0;
+  border: 0; border-radius: 50%; background: none;
+  color: var(--accent); font-size: 0.95rem; line-height: 1;
+}
+.chip button:hover { background: #f6d3ce; }
+
+/* foldable groups */
+.filter-group > summary {
+  display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.6rem 0; cursor: pointer; list-style: none; font-weight: 700;
+}
+.filter-group > summary::-webkit-details-marker { display: none; }
+.filter-group > summary::before { content: "▸"; color: var(--muted); transition: transform 150ms; }
+.filter-group[open] > summary::before { transform: rotate(90deg); }
+.filter-group[open] > .filter { animation: fade-in 200ms ease-out; }
+
+/* checkbox lists: two columns when the panel is wide enough */
+.option-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.15rem 0.6rem; }
+.option { display: flex; align-items: center; gap: 0.35rem; padding: 0.1rem 0; cursor: pointer; line-height: 1.25; }
+.option input { flex: none; margin: 0; accent-color: var(--accent); }
+
+/* toggle buttons: year (segmented) and short values like days and speed limits (chips) */
+.segmented { display: flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+.segmented button { flex: 1; min-width: 0; padding: 0.3rem 0; border: 0; font-size: 0.8rem; }
+.segmented button + button { border-left: 1px solid var(--line); }
+.option-chips { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.option-chips .option {
+  position: relative;      /* keeps the hidden checkbox inside the chip, so focusing it never scrolls the page */
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--line); border-radius: 4px;
+  font-size: 0.8rem;
+}
+.option-chips input { position: absolute; opacity: 0; pointer-events: none; }
+.option-chips .option:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.segmented button, .option-chips .option { background: #fff; }
+.segmented button:hover, .option-chips .option:hover { background: var(--hover); }
+.segmented button.selected, .option-chips .option.checked { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* number ranges and the local authority search */
+.range { display: flex; align-items: center; gap: 0.4rem; }
+.range input, .search-box input { padding: 0.25rem 0.4rem; border: 1px solid var(--line); border-radius: 4px; }
+.range input { width: 4.2rem; }
+.search-box { position: relative; }
+.search-box input { width: 100%; }
+.search-results {
+  position: absolute; left: 0; right: 0; top: calc(100% + 2px); z-index: 5;
+  max-height: 14rem; overflow-y: auto;
+  background: #fff; border: 1px solid var(--line); border-radius: 4px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+.search-results button { display: block; width: 100%; padding: 0.3rem 0.5rem; border: 0; background: none; text-align: left; }
+.search-results button:hover:not([disabled]) { background: var(--hover); }
+.search-results button[disabled] { color: #999; cursor: default; }
+
+/* ---------- Statistics overlay ---------- */
+/* covers the map area (room on the right for the filter tab); one screen tall, the charts shrink to fit */
 #stats-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 500;
-  display: flex;
-  flex-direction: column;
+  position: absolute; inset: 0 var(--tab-width) 0 0; z-index: 500;
+  display: flex; flex-direction: column;
   padding: 0.75rem 1rem;
   background: #fff;
   overflow: hidden;
 }
 #stats-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem; }
-#stats-header .hint { color: #666; font-size: 0.9rem; }
+#stats-header .hint { color: var(--muted); font-size: 0.9rem; }
+#stats-filter-summary {
+  margin-left: auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--muted); font-size: 0.85rem;
+}
+#stats-filter-summary.filtered { color: var(--accent); }
 
 /* 2 x 2 grid that takes all the height left under the header */
 #stats-grid {
-  flex: 1;
-  min-height: 0;
+  flex: 1; min-height: 0;
   display: grid;
   grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
 }
 
-/* each cell: titles and controls on top, the chart (svg) gets the rest of the cell */
+/* each cell: titles and controls on top, the chart (svg) gets the rest */
 .stats-cell {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
+  display: flex; flex-direction: column;
+  min-height: 0; overflow: hidden;
   padding: 0.6rem 0.75rem;
-  border: 1px solid #ddd;
-  border-radius: 6px;
+  border: 1px solid var(--line); border-radius: 6px;
   cursor: zoom-in;
 }
 .stats-cell > * { flex: none; }
 .stats-cell > svg { flex: 1 1 0; min-height: 0; width: 100%; }
-.stats-cell:empty::after { content: "Chart not implemented yet"; color: #999; }
 
 /* one chart enlarged: it takes the whole grid, the others are hidden */
 #stats-grid.has-expanded .stats-cell:not(.expanded) { display: none; }
 .stats-cell.expanded { grid-area: 1 / 1 / -1 / -1; cursor: zoom-out; }
 
-/* chart titles, legends (used by the stacked bar charts) */
+/* chart titles and legends (stacked bar charts) */
 .stats-cell h3 { margin: 0 0 0.2rem; }
-.chart-subtitle { margin: 0 0 0.3rem; color: #666; font-size: 0.85rem; }
+.chart-subtitle { margin: 0 0 0.3rem; color: var(--muted); font-size: 0.85rem; }
 .chart-empty { color: #999; }
 .chart-legend { display: flex; gap: 1rem; margin-bottom: 0.25rem; font-size: 0.85rem; }
 .chart-legend > span { display: inline-flex; align-items: center; gap: 0.3rem; }
-.swatch { width: 12px; height: 12px; border: 1px solid #bbb; border-radius: 2px; }
+.swatch { flex: none; width: 12px; height: 12px; border: 1px solid #bbb; border-radius: 2px; }
 
 /* heatmap: no ticks or axis lines */
 #chart-hour-day .tick line, #chart-hour-day .domain { display: none; }
-#chart-hour-day .tick text { fill: #666; }
+#chart-hour-day .tick text { fill: var(--muted); }
 
-/* explanations inside a chart (<details>): scroll if the text is taller than the space left,
-   and fade/slide in when opened */
-.stats-cell details[open] > :not(summary) {
-  max-height: 35vh;
-  overflow-y: auto;
-  animation: details-in 250ms ease-out;
-}
-@keyframes details-in {
-  from { opacity: 0; transform: translateY(-4px); }
-}
+/* explanations inside a chart (<details>): scroll if taller than the space left */
+.stats-cell details[open] > :not(summary) { max-height: 35vh; overflow-y: auto; animation: fade-in 250ms ease-out; }
 
-/* Animation when a chart is enlarged / shrunk (statsView.js uses document.startViewTransition).
-   Each cell gets its own name, so the browser morphs it from its old to its new place and size. */
+/* enlarging / shrinking a chart (statsView.js uses document.startViewTransition):
+   each cell has its own name, so the browser morphs it from its old to its new place and size */
 #chart-severity-by-user { view-transition-name: chart-severity-by-user; }
 #chart-weather { view-transition-name: chart-weather; }
 #chart-hour-day { view-transition-name: chart-hour-day; }
 #chart-traffic-scatter { view-transition-name: chart-traffic-scatter; }
 ::view-transition-group(*) { animation-duration: 350ms; animation-timing-function: ease-in-out; }
 
+/* ---------- Shared: tooltip, loading screen ---------- */
+.tooltip {
+  position: fixed; z-index: 2000;
+  max-width: 280px; padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid #ccc; border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  font-size: 0.85rem; line-height: 1.35;
+  pointer-events: none;
+}
+#loading {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 1.2rem;
+}
+
+/* ---------- Animations ---------- */
+@keyframes fade-in { from { opacity: 0; transform: translateY(-4px); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .stats-cell details[open] > :not(summary) { animation: none; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
