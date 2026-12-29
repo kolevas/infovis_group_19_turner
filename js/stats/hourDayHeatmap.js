@@ -2,7 +2,7 @@
 // Called by statsView.js with the chart's container element and the current state.
 import { query, whereClause } from "../data.js";
 import { showTooltip, hideTooltip } from "../tooltip.js";
-import { choiceButtons } from "./chartControls.js";
+import { choiceButtons, chartHelp } from "./chartControls.js";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
@@ -283,7 +283,7 @@ export async function draw(container, state) {
     const savedMeasure = container.dataset.measure === "ratio"
         ? "ratio" : "count";
 
-    choiceButtons(root.insert("div", "svg"), "Measure", [
+    const measureControls = choiceButtons(root.insert("div", "svg"), "Measure", [
         { value: "count", label: "Collision count" },
         { value: "ratio", label: "Observed / Expected" }
     ], savedMeasure, value => {
@@ -293,19 +293,9 @@ export async function draw(container, state) {
 
     // explanation of what is e / o
 
-const ratioHelp = root.insert("details", "svg")
-    .style("margin", "8px 0")
-    .style("font-size", "0.9rem")
-    .style("max-width", "700px")
-    .on("click", event => event.stopPropagation());
+    const ratioHelp = chartHelp(measureControls, "How to interpret Observed / Expected");
 
-ratioHelp.append("summary")
-    .style("cursor", "pointer")
-    .text("How to interpret Observed / Expected");
-
-ratioHelp.append("div")
-    .style("padding", "8px 12px")
-    .html(`
+    ratioHelp.html(`
         <p>The Observed / Expected ratio allows us to observe the association between the hour of the day and the day of the week. One way to interpret this measure is to compare the observed probability of a recorded collision occurring on a given day and at a given hour with the probability that would be expected if there were no association between the two. Thus, for instance, if Sunday at 2:00 has a ratio of 2, this should be understood as meaning that collisions at that particular time are twice as frequent as would be expected under independence.</p>
 
         <ul>

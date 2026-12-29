@@ -2,7 +2,7 @@
 // Called by statsView.js with the chart's container element and the current state.
 import { query, whereClause } from "../data.js";
 import { showTooltip, hideTooltip } from "../tooltip.js";
-import { choiceButtons } from "./chartControls.js";
+import { choiceButtons, chartHelp } from "./chartControls.js";
 
 let clipIdCounter = 0;
 
@@ -109,7 +109,7 @@ export async function draw(container, state) {
         .style("gap", "16px")
         .on("click", event => event.stopPropagation());
 
-    choiceButtons(controls.append("div"), "Scale", [
+    const scaleControls = choiceButtons(controls.append("div"), "Scale", [
         { value: "linear", label: "Linear" },
         { value: "log", label: "Logarithmic", title: "Spread out smaller values on both axes" }
     ], container.dataset.scale === "log" ? "log" : "linear", value => {
@@ -119,34 +119,20 @@ export async function draw(container, state) {
     });
 
     // Adrián's TODO (DONE): toggleable regression line
-
-    const regressionControl = controls.append("label");
-
-    const regressionCheckbox = regressionControl.append("input")
-        .attr("type", "checkbox");
-
-    regressionControl.append("span")
-        .text(" Show trend line");
-
-    // preserve the representation when filters change
-    regressionCheckbox.property("checked",
-        container.dataset.regression === "true");
+    
+    const regressionButton = controls.append("div")
+          .attr("class", "chart-choice-group")
+          .append("button")
+          .attr("type", "button")
+          .attr("class", "chart-choice")
+          .attr("aria-pressed", String(container.dataset.regression === "true"))
+          .text("Trend line");
 
     // help text for the logarithmic scale
 
-    const logHelp = root.append("details")
-        .style("margin", "8px 0")
-        .style("font-size", "0.9rem")
-        .style("max-width", "700px")
-        .on("click", event => event.stopPropagation());
+    const logHelp = chartHelp(scaleControls, "How to interpret logarithmic scales");
 
-    logHelp.append("summary")
-        .style("cursor", "pointer")
-        .text("How to interpret logarithmic scales");
-
-    logHelp.append("div")
-        .style("padding", "8px 12px")
-        .html(`
+    logHelp.html(`
             <p>The logarithmic representation allows us to observe
             relationships between variables whose values differ
             substantially in magnitude. One way to interpret this
@@ -170,7 +156,7 @@ export async function draw(container, state) {
 
     function render() {
         const logMode = container.dataset.scale === "log";
-        const showRegression = regressionCheckbox.property("checked");
+	const showRegression = regressionButton.attr("aria-pressed") === "true";
 
         svg.selectAll("*").remove();
 
@@ -370,8 +356,10 @@ export async function draw(container, state) {
             .text(tooltip);
     }
 
-    regressionCheckbox.on("change", function () {
-        container.dataset.regression = String(this.checked);
+    regressionButton.on("click", function () {
+        const selected = this.getAttribute("aria-pressed") !== "true";
+        this.setAttribute("aria-pressed", String(selected));
+        container.dataset.regression = String(selected);
         hideTooltip();
         render();
     });

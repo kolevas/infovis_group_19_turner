@@ -347,3 +347,74 @@ button { cursor: pointer; }
     outline: 2px solid #b73a2f;
     outline-offset: 3px;
 }
+
+/* help for the plots */
+.chart-help {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.chart-help-button {
+    appearance: none;
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    border: 1px solid #b73a2f;
+    border-radius: 50%;
+    background: #fff;
+    color: #b73a2f;
+    font: inherit;
+    font-weight: 700;
+    line-height: 1;
+    cursor: help;
+}
+
+.chart-help-button:hover,
+.chart-help-button[aria-expanded="true"] {
+    background: #fff0eb;
+}
+
+.chart-help-button:focus-visible {
+    outline: 2px solid #b73a2f;
+    outline-offset: 3px;
+}
+
+.chart-help-panel {
+    box-sizing: border-box;
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: min(440px, calc(100vw - 16px));
+    max-height: 60vh;
+    overflow: auto;
+    padding: 0.9rem 1rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    color: #333;
+    box-shadow: 0 5px 20px #0002;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    text-align: left;
+    cursor: default;
+    z-index: 1000;
+}
+
+.chart-help-panel[hidden] {
+    display: none;
+}
+
+.chart-help-panel:not([popover]) {
+    position: absolute;
+    top: 100%;
+    left: 0;
+}
+
+.chart-help-content p {
+    margin: 0.65rem 0 0;
+}
+
+#chart-hour-day .chart-choice-group {
+    margin-bottom: 1rem;
+}
