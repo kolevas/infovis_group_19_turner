@@ -118,7 +118,7 @@ export async function draw(container, state) {
 
     scaleSelector.append("option")
         .attr("value", "log")
-        .text("Log–log");
+        .text("Logarithmic");
 
     // Adrián's TODO (DONE): toggleable regression line
 
@@ -128,7 +128,7 @@ export async function draw(container, state) {
         .attr("type", "checkbox");
 
     regressionControl.append("span")
-        .text(" Show regression line");
+        .text(" Show trend line");
 
     // preserve the representation when filters change
     scaleSelector.property("value",
@@ -137,6 +137,32 @@ export async function draw(container, state) {
     regressionCheckbox.property("checked",
         container.dataset.regression === "true");
 
+    // help text for the logarithmic scale
+
+    const logHelp = root.append("details")
+        .style("margin", "8px 0")
+        .style("font-size", "0.9rem")
+        .style("max-width", "700px")
+        .on("click", event => event.stopPropagation());
+
+    logHelp.append("summary")
+        .style("cursor", "pointer")
+        .text("How to interpret logarithmic scales");
+
+    logHelp.append("div")
+        .style("padding", "8px 12px")
+        .html(`
+            <p>The logarithmic representation allows us to observe
+            relationships between variables whose values differ
+            substantially in magnitude. One way to interpret this
+            representation is to understand equal distances along
+            the axes as equal proportional changes instead of equal
+            absolute differences. Thus, for instance, the distance
+            between 100 and 1,000 is the same as the distance between
+            1,000 and 10,000, since both present a tenfold
+            increase.</p>
+        `);
+    
     const note = root.append("p")
         .style("font-size", "0.85rem")
         .style("color", "#666");
