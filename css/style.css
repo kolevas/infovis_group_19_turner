@@ -418,3 +418,12 @@ button { cursor: pointer; }
 #chart-hour-day .chart-choice-group {
     margin-bottom: 1rem;
 }
+
+#stats-overlay {
+    background: #f5f3f1;
+}
+
+.stats-cell {
+    background: #ffffff;
+    border-color: #e3dfdc;
+}
