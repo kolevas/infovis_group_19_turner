@@ -2,6 +2,7 @@
 // Called by statsView.js with the chart's container element and the current state.
 import { query, whereClause } from "../data.js";
 import { showTooltip, hideTooltip } from "../tooltip.js";
+import { choiceButtons } from "./chartControls.js";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
@@ -276,20 +277,19 @@ export async function draw(container, state) {
     ).domain([0, 1, 2]).clamp(true);
     
     // measure button to select measures
-    const control = root.insert("label", "svg")
-        .style("display", "block")
-        .text("Measure: ")
-        .on("click", event => event.stopPropagation());
 
-    const selector = control.append("select");
+    // preserve the representation when filters change (so it's
+    // not unnecesarily restarted)
+    const savedMeasure = container.dataset.measure === "ratio"
+        ? "ratio" : "count";
 
-    selector.append("option")
-        .attr("value", "count")
-        .text("Collision count");
-
-    selector.append("option")
-        .attr("value", "ratio")
-        .text("Observed / Expected");
+    choiceButtons(root.insert("div", "svg"), "Measure", [
+        { value: "count", label: "Collision count" },
+        { value: "ratio", label: "Observed / Expected" }
+    ], savedMeasure, value => {
+        container.dataset.measure = value;
+        updateMeasure(value);
+    });
 
     // explanation of what is e / o
 
@@ -361,18 +361,6 @@ ratioHelp.append("div")
 
         rectangles.select("title").text(measureTooltip);
     }
-
-    selector.on("change", function () {
-        container.dataset.measure = this.value;
-        updateMeasure(this.value);
-    });
-
-    // preserve the representation when filters change (so it's
-    // not unnecesarily restarted)
-    const savedMeasure = container.dataset.measure === "ratio"
-        ? "ratio" : "count";
-
-    selector.property("value", savedMeasure);
 
     if (savedMeasure === "ratio") {
         updateMeasure("ratio");

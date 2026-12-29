@@ -310,3 +310,40 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* chart measure and scale buttons */
+.chart-choice-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.25rem;
+}
+
+.chart-choice-group .chart-choice {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--sev-slight, #fddbc7);
+    color: #692f24;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.35rem 0.8rem;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: background-color 150ms, color 150ms;
+}
+
+.chart-choice-group .chart-choice:hover {
+    border-color: #b73a2f;
+}
+
+.chart-choice-group .chart-choice[aria-pressed="true"] {
+    background: #b73a2f;
+    color: #fff;
+}
+
+.chart-choice-group .chart-choice:focus-visible {
+    outline: 2px solid #b73a2f;
+    outline-offset: 3px;
+}

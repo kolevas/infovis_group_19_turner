@@ -1,7 +1,8 @@
 // Horizontal stacked bar chart by severity, shared by severityByUser.js and weather.js.
-// One bar per category, split into Fatal / Serious / Slight; a drop-down switches between
+// One bar per category, split into Fatal / Serious / Slight; a pair of buttons switches between
 // counts (compare sizes) and % of each bar (compare the severity mix).
 import { showTooltip, hideTooltip } from "../tooltip.js";
+import { choiceButtons } from "./chartControls.js";
 
 export const SEVERITIES = ["Fatal", "Serious", "Slight"];
 
@@ -29,19 +30,16 @@ export function drawStackedBars(container, { title, subtitle, rows, order, unit,
     return;
   }
 
-  // "Measure:" drop-down. The choice is stored on the element so it survives a redraw;
-  // clicks must not reach the cell, which would enlarge/shrink the chart.
   const name = unit.replace(/ies$/, "y").replace(/s$/, ""); // "casualties" -> "casualty"
-  const select = root.append("label").style("display", "block").text("Measure: ")
-    .on("click", (e) => e.stopPropagation())
-    .append("select")
-    .on("change", function () {
-      container.dataset.mode = this.value;
-      render(true);
-    });
-  select.append("option").attr("value", "count").text(`${name[0].toUpperCase()}${name.slice(1)} count`);
-  select.append("option").attr("value", "percent").text(`Share of ${unit} (%)`);
-  select.property("value", container.dataset.mode ?? "count");
+  container.dataset.mode = container.dataset.mode === "percent" ? "percent" : "count";
+
+  choiceButtons(root.append("div"), "Measure", [
+    { value: "count", label: name[0].toUpperCase() + name.slice(1) + " count" },
+    { value: "percent", label: "Share of " + unit + " (%)" }
+  ], container.dataset.mode, (value) => {
+    container.dataset.mode = value;
+    render(true);
+  });
 
   const legend = root.append("div").attr("class", "chart-legend");
   for (const s of SEVERITIES) {

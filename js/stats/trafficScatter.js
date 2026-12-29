@@ -2,6 +2,7 @@
 // Called by statsView.js with the chart's container element and the current state.
 import { query, whereClause } from "../data.js";
 import { showTooltip, hideTooltip } from "../tooltip.js";
+import { choiceButtons } from "./chartControls.js";
 
 let clipIdCounter = 0;
 
@@ -108,17 +109,14 @@ export async function draw(container, state) {
         .style("gap", "16px")
         .on("click", event => event.stopPropagation());
 
-    const scaleSelector = controls.append("label")
-        .text("Scale: ")
-        .append("select");
-
-    scaleSelector.append("option")
-        .attr("value", "linear")
-        .text("Linear");
-
-    scaleSelector.append("option")
-        .attr("value", "log")
-        .text("Logarithmic");
+    choiceButtons(controls.append("div"), "Scale", [
+        { value: "linear", label: "Linear" },
+        { value: "log", label: "Logarithmic", title: "Spread out smaller values on both axes" }
+    ], container.dataset.scale === "log" ? "log" : "linear", value => {
+        container.dataset.scale = value;
+        hideTooltip();
+        render();
+    });
 
     // Adrián's TODO (DONE): toggleable regression line
 
@@ -131,9 +129,6 @@ export async function draw(container, state) {
         .text(" Show trend line");
 
     // preserve the representation when filters change
-    scaleSelector.property("value",
-        container.dataset.scale === "log" ? "log" : "linear");
-
     regressionCheckbox.property("checked",
         container.dataset.regression === "true");
 
@@ -174,7 +169,7 @@ export async function draw(container, state) {
     const clipId = "traffic-scatter-clip-" + (++clipIdCounter);
 
     function render() {
-        const logMode = scaleSelector.property("value") === "log";
+        const logMode = container.dataset.scale === "log";
         const showRegression = regressionCheckbox.property("checked");
 
         svg.selectAll("*").remove();
@@ -307,9 +302,6 @@ export async function draw(container, state) {
                     .attr("clip-path", "url(#" + clipId + ")")
                     .attr("pointer-events", "none");
 
-                messages.push(logMode
-                    ? "OLS fitted to log traffic and log collisions (descriptive fit)."
-                    : "OLS fitted to traffic and collision counts (descriptive fit).");
             } else {
                 messages.push("Insufficient variation to fit a regression.");
             }
@@ -377,12 +369,6 @@ export async function draw(container, state) {
             .append("title")
             .text(tooltip);
     }
-
-    scaleSelector.on("change", function () {
-        container.dataset.scale = this.value;
-        hideTooltip();
-        render();
-    });
 
     regressionCheckbox.on("change", function () {
         container.dataset.regression = String(this.checked);
